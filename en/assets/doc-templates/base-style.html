@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+  Precision front-end design docs · unified style library
+  Usage: copy the <style> block into a new document, use the component classes below as needed.
+  The four document types (wiring diagram / signal-chain spec / system block diagram / PCB checklist)
+  share this style for visual consistency.
+  Color by domain: analog=blue / power=orange / digital=purple / reference=green / isolation=yellow dashed.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style Library</title>
+<style>
+  :root{
+    --analog:#2563eb; --analog-bg:#eff6ff;
+    --power:#ea580c;  --power-bg:#fff7ed;
+    --digital:#7c3aed;--digital-bg:#f5f3ff;
+    --ref:#059669;    --ref-bg:#ecfdf5;
+    --iso:#d97706;
+    --crit:#dc2626; --imp:#d97706; --norm:#059669;
+    --ink:#1e293b; --mut:#64748b; --line:#cbd5e1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#f8fafc;color:var(--ink);line-height:1.65;padding:28px;
+    font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC",sans-serif}
+  .wrap{max-width:1100px;margin:0 auto}
+  h1{font-size:23px;margin:0 0 4px} h2{font-size:17px;margin:28px 0 12px;padding-left:10px;border-left:4px solid var(--ink)}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+
+  /* card */
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+  .small{font-size:12px;color:var(--mut)}
+
+  /* horizontal chain (system block diagram / wiring diagram) */
+  .chain{display:flex;align-items:stretch;flex-wrap:wrap}
+  .node{flex:1;min-width:120px;border-radius:12px;padding:12px 14px;border:1.5px solid var(--line);
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .node .t{font-weight:700;font-size:14px;margin-bottom:3px}
+  .node .d{font-size:11.5px;color:var(--mut);line-height:1.45}
+  .node .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:99px;margin-bottom:5px;font-weight:600;color:#fff}
+  .arrow{display:flex;align-items:center;justify-content:center;min-width:34px;color:var(--mut);font-size:22px;font-weight:bold}
+
+  /* domain colors */
+  .analog{border-color:var(--analog);background:var(--analog-bg)} .analog .tag{background:var(--analog)}
+  .power{border-color:var(--power);background:var(--power-bg)}    .power .tag{background:var(--power)}
+  .digital{border-color:var(--digital);background:var(--digital-bg)} .digital .tag{background:var(--digital)}
+  .ref{border-color:var(--ref);background:var(--ref-bg)}          .ref .tag{background:var(--ref)}
+
+  /* isolation boundary bar */
+  .isobar{margin:8px 0;padding:7px 14px;border-radius:8px;color:#92400e;font-size:13px;font-weight:600;text-align:center;
+    background:repeating-linear-gradient(45deg,#fffbeb,#fffbeb 10px,#fef3c7 10px,#fef3c7 20px);border:1.5px dashed var(--iso)}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left} th{background:#f1f5f9}
+
+  /* checklist (PCB checklist) */
+  ul.check{list-style:none;padding:0;margin:0}
+  ul.check li{padding:5px 0 5px 28px;position:relative;font-size:13.5px}
+  ul.check li:before{content:"☐";position:absolute;left:4px;top:3px;font-size:15px;color:var(--mut)}
+  ul.check li.k:before{color:var(--crit);font-weight:bold}
+
+  /* tier badge (review / checklist) */
+  .badge{font-size:10px;font-weight:700;color:#fff;padding:2px 9px;border-radius:99px}
+  .b-crit{background:var(--crit)} .b-imp{background:var(--imp)} .b-norm{background:var(--norm)}
+  .hot{color:var(--crit);font-weight:600}
+  code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Style Library Component Examples</h1>
+  <div class="sub">Copy the style block + the component structures you need into a new document</div>
+
+  <h2>Chain nodes (domain colors)</h2>
+  <div class="chain">
+    <div class="node analog"><span class="tag">Amplify</span><div class="t">ADA4530 TIA</div><div class="d">Ib&lt;1fA｜Rf=10GΩ</div></div>
+    <div class="arrow">→</div>
+    <div class="node ref"><span class="tag">Reference</span><div class="t">ADR4525</div><div class="d">2.5V/2ppm</div></div>
+  </div>
+  <div class="isobar">⚡ Isolation boundary: ADuM signal isolation + isolated DC-DC power isolation ⚡</div>
+
+  <h2>Checklist + tiers</h2>
+  <div class="card">
+    <ul class="check">
+      <li class="k"><span class="hot">Guard ring complete on top+bottom</span> <span class="badge b-crit">showstopper</span></li>
+      <li>Decoupling caps close-in <span class="badge b-imp">important</span></li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
