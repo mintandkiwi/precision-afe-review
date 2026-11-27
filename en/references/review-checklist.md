@@ -47,5 +47,12 @@ Check against this list as you go net by net. Each item notes the **why** and th
 - [ ] Indicators/test points/headers and other aux nets wired right
 - [ ] Net naming consistent (one signal doesn't have two names; no accidental same-name short)
 
+## 8. Field-tested traps (actually hit)
+
+- **A number in a net name is not a GPIO number.** Car nets are often labelled `GPIO60`, but where the pull-up really goes depends on the resistor: one end on `D3V3`, the other on a `$3N686` net that reaches only this resistor — that is a pull-up with only one named end. To confirm "the pull-up exists and lands where it should," trace both resistor pins; don't trust the net label.
+- **Passing normal DRC ≠ passing strict DRC.** JLCEDA's design-rule check at the default level only catches obvious errors; switch to the strict level (clearance / track width / annular ring at the fab's process limits) and dozens of items often appear. Judge each by "can this ship?", not "does it pass the check?"
+- **A netlist cannot prove a missing connection.** A pin on no net doesn't appear in the file; use the EDA tool's unconnected-pin report.
+- **Auto-named `$` nets renumber wholesale between revisions** — don't read that as a wiring change. Use `scripts/netlist_review.py --diff` and look at the named nets' member changes.
+
 ## → Precision analog front-end deep-dive
 If it's a microcurrent / high-impedance / precision-acquisition board, after this list continue with `precision-afe-deep-dive.md` to check: mid-point virtual ground VMID, the three Guard layers, precision reference + buffer sourcing, true digital/analog isolation, and AIN polarity. Those are the items ordinary boards don't touch but a precision board gets no result without.

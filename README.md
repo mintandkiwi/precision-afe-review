@@ -34,8 +34,10 @@ cp -r precision-afe-review ~/.claude/skills/
 ```
 precision-afe-review/
 ├── SKILL.md                        # 工作流导航 + 三条纪律
+├── scripts/
+│   └── netlist_review.py           # 网表速查：总览/网络/引脚/悬空/电源/跨版本 diff（标准库，只读）
 ├── references/
-│   ├── 审查清单.md                 # 通用模块逐项核对 + 典型错误
+│   ├── 审查清单.md                 # 通用模块逐项核对 + 典型错误 + 实测坑位
 │   ├── 设计决策框架.md             # 电源/接地/选型/保护/接口/时钟决策
 │   ├── 网表解析方法.md             # 读 .net、grep、追通路、分级报告
 │   ├── 专题-精密模拟前端.md        # TIA/虚地VMID/Guard/精密基准/隔离 深度专题

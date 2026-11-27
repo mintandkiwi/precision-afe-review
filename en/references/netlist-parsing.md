@@ -19,7 +19,22 @@ U2-20 AD7190BRUZ-REEL-AVDD Passive
 ```
 means the AVDD_5V net connects U5's OUT pin, U2's AVDD pin, etc.
 
-## Efficient parsing steps
+## Run the script first, don't hand-roll awk
+
+`scripts/netlist_review.py` already does the parsing, pin tracing and version diffing (standard library, read-only):
+
+```bash
+S=~/.claude/skills/precision-afe-review/scripts/netlist_review.py
+python3 "$S" xxx.net                # scale, largest nets, suspicious nets
+python3 "$S" xxx.net --nets         # net names + member counts (replaces the awk listing)
+python3 "$S" xxx.net --net GUARD    # members of matching nets (replaces grep)
+python3 "$S" xxx.net --ref U2       # which net each pin of a part lands on
+python3 "$S" xxx.net --diff old.net # cross-revision comparison
+```
+
+`--diff` is the workhorse for revision review: it reports auto-named `$` net renumbering separately from real connection changes.
+
+## Manual fallback (no Python available)
 
 **Step 1: grasp scale and the net inventory**
 ```bash
@@ -34,7 +49,6 @@ The net-name list alone reveals: whether expected nets exist (VMID, GUARD, VREF,
 ```bash
 grep -nE "GUARD|GRD|VMID|RF1-[0-9]" "$f"      # which nets a class of connection lands on
 ```
-e.g. which net each connector pin lands on, where a Guard pin went.
 
 **Step 3: read the NET section in chunks**
 Read net blocks by line number (skip component defs). Split into chunks if needed, each covering a related group of nets. As you read, mentally check each against "where should this pin go."

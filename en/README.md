@@ -35,7 +35,7 @@ cp -r en ~/.claude/skills/precision-afe-review
 en/
 ├── SKILL.md                         # workflow nav + three disciplines
 ├── references/
-│   ├── review-checklist.md          # general module checks + typical mistakes
+│   ├── review-checklist.md          # general module checks + typical mistakes + field-tested traps
 │   ├── design-decision-framework.md # power/ground/selection/protection/interface/clock decisions
 │   ├── netlist-parsing.md           # reading .net, grep, path tracing, tiered reports
 │   ├── precision-afe-deep-dive.md   # TIA / virtual-ground VMID / Guard / precision reference / isolation
@@ -44,6 +44,8 @@ en/
 ```
 
 Ordinary boards use the general checklist; microcurrent / high-resolution boards additionally read the precision deep-dive.
+
+The `scripts/netlist_review.py` referenced by both versions lives at the skill root (`../scripts/`) and is shared by the Chinese and English docs — copy it alongside `en/` if you install from here.
 
 ## Example uses
 
