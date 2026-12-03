@@ -1,6 +1,6 @@
 ---
 name: precision-afe-review
-description: 评审原理图、EDA 网表和 PCB 设计决策：逐网核对连线、器件引脚、供电、接地、保护、时钟复位，并引导器件选型与信号链定稿。用户给出 .net 网表或原理图截图、说“帮我看看这个电路”“审一下原理图”“DRC 这些告警要不要改”“这个电容/运放选得对不对”“出个硬件评审报告”“核对下 BOM”，或任何涉及硬件连线和硬件设计取舍的场景，都该用本技能，即使没说“评审”两个字。包含微电流 TIA、ΣΔ ADC、精密基准、Guard 护环、模拟隔离专题。仅操作嘉立创EDA、查 API 或写 EDA 扩展时改用 easyeda-api。
+description: 评审原理图、EDA 网表、PCB 布局布线与嘉立创（JLCPCB）投板 DFM 决策：逐网核对连线、器件引脚、供电、接地、保护、时钟复位，引导器件选型、4 层受控阻抗叠层（7628/3313）、线宽载流/过孔环宽/回流焊 DFM 与 BOM/CPL 贴片核对。只要用户给出 .net 网表或原理图/PCB 截图、问“帮我看看这个电路”“审一下原理图”“DRC 这些告警要不要改”“这个电容/运放选得对不对”“叠层/阻抗/线宽怎么定”“投嘉立创打样/SMT 要注意什么”“核对下 BOM/CPL”，或涉及任何硬件连线、PCB 规则与制造取舍，都该触发本技能（即使没说“评审”）。含微电流 TIA、ΣΔ ADC、精密基准、Guard 护环、模拟隔离专题。仅在立创 EDA 软件内执行画图/API/CLI 操作时改用 easyeda-api 或 easyeda-agent。
 ---
 
 # 原理图评审与硬件设计
@@ -24,7 +24,7 @@ description: 评审原理图、EDA 网表和 PCB 设计决策：逐网核对连�
 `scripts/netlist_review.py`（只用标准库，只读）把机械活包了：
 
 ```bash
-S=~/.claude/skills/precision-afe-review/scripts/netlist_review.py
+S=~/.gemini/config/skills/precision-afe-review/scripts/netlist_review.py
 python3 "$S" 板子.net                     # 器件数 / 引脚记录 / 网络数 / 最大网络
 python3 "$S" 板子.net --nets              # 全部网络名 + 成员数
 python3 "$S" 板子.net --net GUARD         # 某类网络的成员（子串匹配）
@@ -38,14 +38,15 @@ python3 "$S" 新.net --diff 旧.net         # 新增/消失网络 + 每个网络
 
 **网表证明不了“某个脚没连”**——没出现在任何网络的引脚根本不在文件里。查漏接要用 EDA 的未连接引脚报告（KiCad: DRC；嘉立创: 设计规则检查），并把结论说清是“网表确认”还是“DRC 报告”。
 
-## 四大能力
+## 五大能力
 
 | 能力 | 用户想干什么 | 怎么做 |
 |---|---|---|
 | **① 网表审查** | 给 `.net` 要审连接 | 先跑脚本摸清结构，再按 `references/审查清单.md` 逐模块核对（电源 / 地 / 接口 / 时钟复位 / 保护 / 通信 / 扫尾），产出 🔴 必须改 / ⚠️ 建议 / ✅ 通过 分级报告，每条说清物理后果 |
 | **② 设计决策引导** | 电源怎么供、地怎么分、要不要保护、器件怎么选 | 读 `references/设计决策框架.md` 的判断原则，给选项 + 原则 + 推荐，关键参数当场核实 |
-| **③ datasheet 核实** | 贯穿 ①② | 优先读用户给的 datasheet PDF，其次查厂商原文。引用完整型号 + 页码 / 表号。查不到、后缀不确认、连接无法从输入验证时，记为待核实，不要猜 |
+| **③ datasheet 核实** | 贯穿 ①②⑤ | 优先读用户给的 datasheet PDF，其次查厂商原文。引用完整型号 + 页码 / 表号。查不到、后缀不确认、连接无法从输入验证时，记为待核实，不要猜 |
 | **④ 设计文档输出** | 接线图 / 定稿 / 系统框图 / PCB 检查清单 | 用 `assets/doc-templates/` 的统一样式生成，保持全套视觉一致；布局问题读 `references/PCB布局规则.md` |
+| **⑤ PCB 规则与嘉立创 DFM / PCBA 审查** | 定 4 层叠层与阻抗、评 DRC 告警、查载流/回流焊/贴片风险、审 Gerber/BOM/CPL | 读 `references/PCB布局规则.md` 与 `references/嘉立创工艺与DFM规范.md`，按 Standard / Advanced / Challenging 工艺档位分级，核对 7628/3313 叠层、焊环/散热孔、立碑/铜平衡与 BOM↔CPL 一致性 |
 
 ## 文件地图
 
@@ -54,7 +55,8 @@ python3 "$S" 新.net --diff 旧.net         # 新增/消失网络 + 每个网络
 | `references/网表解析方法.md` | 第一次审网表、或脚本输出的结构看不懂时（含格式说明、追通路方法、分级报告格式） |
 | `references/审查清单.md` | 每次逐模块核对都过一遍 |
 | `references/设计决策框架.md` | 用户在做设计取舍时 |
-| `references/PCB布局规则.md` | 涉及布局、地平面、走线、去耦位置时 |
+| `references/PCB布局规则.md` | 涉及布局、地平面、走线、去耦位置、精密 Guard/隔离布局时 |
+| `references/嘉立创工艺与DFM规范.md` | 涉及嘉立创制板能力、4 层叠层/受控阻抗（7628/3313）、线宽载流/过孔环宽、回流焊 DFM、ENIG/HASL 表面处理或 SMT/BOM/CPL 投板核对时 |
 | `references/专题-精密模拟前端.md` | 出现下列任一信号时 |
 | `assets/doc-templates/` | 要出文档时 |
 
@@ -77,6 +79,8 @@ python3 "$S" 新.net --diff 旧.net         # 新增/消失网络 + 每个网络
 **引导设计决策：** 听清约束 → 读决策框架对应条目给选项 + 原则 + 推荐 → 关键参数当场核实 → 结论要能让用户复述给别人。
 
 **出设计文档：** 选对类型 → 用 `assets/doc-templates/` 样式骨架 → 数据来自已确认网表 / datasheet，不臆造，参数标注可回查来源。
+
+**PCB 规则与投板 DFM 审查：** 明确层数与目标工厂（默认嘉立创）→ 读 `references/PCB布局规则.md` 与 `references/嘉立创工艺与DFM规范.md` → 先定受控阻抗叠层（如 `JLC04161H-7628` / `3313`）与网络类规则，再逐项核查载流/过孔环宽/回流焊立碑/散热孔防吸锡/板边净空/表面处理，投 SMT 时走 BOM↔CPL 3 步一致性核对。需直接改动立创 EDA 工程时，把定稿规则交给 `easyeda-api` 或 `easyeda-agent` 执行并回读 DRC。
 
 ## 一句话提醒
 

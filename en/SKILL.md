@@ -1,6 +1,6 @@
 ---
 name: precision-afe-review
-description: Methodology for reviewing schematics, EDA netlists and PCB design decisions — verify pin-level connections net by net, and guide power / grounding / interface / protection / clock-reset choices and part selection. **Use this skill whenever the user hands you a .net netlist or a schematic screenshot, asks "take a look at this circuit" / "review my schematic" / "should I fix these DRC warnings" / "is this cap or op-amp the right choice" / "write up a hardware review report" / "check the BOM"** — or whenever hardware wiring or a hardware design trade-off is in play, even if the word "review" never appears. Includes a precision analog front-end deep-dive (microcurrent TIA, ΣΔ ADC, precision references, guarding, analog isolation). Use easyeda-api instead when merely operating JLCEDA or writing an EDA extension.
+description: Methodology for reviewing schematics, EDA netlists, PCB layout/routing decisions, and JLCPCB DFM/PCBA readiness — verify pin-level connections net by net, guide power/grounding/interface/protection/clock-reset and part choices, and check 4-layer controlled-impedance stackups (7628/3313), trace ampacity, annular rings, reflow DFM, and BOM/CPL parity. Use this skill whenever the user provides a .net netlist or schematic/PCB screenshot, asks to review a circuit, triage DRC warnings, pick parts/stackups/trace widths, prepare JLCPCB fab or SMT orders, or check a BOM/CPL — even if the word "review" never appears. Includes a precision analog front-end deep-dive (microcurrent TIA, ΣΔ ADC, precision references, guarding, analog isolation). Use easyeda-api or easyeda-agent instead when executing direct JLCEDA editing or API/CLI actions.
 ---
 
 # Schematic Review & Hardware Design
@@ -24,7 +24,7 @@ Works for any schematic / PCB: MCU boards, power boards, interface boards, senso
 `scripts/netlist_review.py` (standard library only, read-only) handles the mechanical part:
 
 ```bash
-S=~/.claude/skills/precision-afe-review/scripts/netlist_review.py
+S=~/.gemini/config/skills/precision-afe-review/scripts/netlist_review.py
 python3 "$S" board.net                    # devices / pin records / nets / largest nets
 python3 "$S" board.net --nets             # every net name + member count
 python3 "$S" board.net --net GUARD        # members of matching nets (substring)
@@ -38,14 +38,15 @@ Run `--diff` first on a revision review: it separates "the wiring actually chang
 
 **A netlist cannot prove a pin is unconnected** — a pin on no net does not appear in the file at all. For missing connections, use the EDA tool's unconnected-pin report (KiCad: DRC; JLCEDA: design rule check), and say whether a conclusion comes from the netlist or from the DRC report.
 
-## Four capabilities
+## Five capabilities
 
 | Capability | What the user wants | How to do it |
 |---|---|---|
 | **① Netlist review** | A `.net` to audit | Run the script for structure, then check module by module against `references/review-checklist.md` (power / ground / interface / clock-reset / protection / comms / cleanup). Produce a 🔴 must-fix / ⚠️ suggested / ✅ verified report, each with its physical consequence |
 | **② Design decision guidance** | Power topology, ground split, protection, part selection | Read `references/design-decision-framework.md` for the principles; give options + principle + recommendation, verify key parameters on the spot |
-| **③ Datasheet verification** | Runs through ① and ② | Read the user's datasheet PDF first, else the vendor's original text. Cite full P/N + page / table. If the datasheet is unreachable, the suffix unconfirmed, or the connection unverifiable from the input, record it as pending — never guess |
+| **③ Datasheet verification** | Runs through ①②⑤ | Read the user's datasheet PDF first, else the vendor's original text. Cite full P/N + page / table. If the datasheet is unreachable, the suffix unconfirmed, or the connection unverifiable from the input, record it as pending — never guess |
 | **④ Design document output** | Wiring diagram / spec / block diagram / PCB checklist | Generate with the unified styling in `assets/doc-templates/` so the whole set stays visually consistent; for layout questions read `references/pcb-layout-rules.md` |
+| **⑤ PCB rules & JLCPCB DFM / PCBA check** | 4-layer stackup & impedance, DRC triage, ampacity/reflow/SMT risks, Gerber/BOM/CPL review | Read `references/pcb-layout-rules.md` and `references/jlcpcb-process-dfm.md`; classify against Standard / Advanced / Challenging tiers, verify 7628/3313 stackups, annular rings, thermal vias, tombstoning/copper balance, and BOM↔CPL parity |
 
 ## File map
 
@@ -54,7 +55,8 @@ Run `--diff` first on a revision review: it separates "the wiring actually chang
 | `references/netlist-parsing.md` | First time auditing a netlist, or when the script's output structure isn't obvious (format, path tracing, report format) |
 | `references/review-checklist.md` | Every module-by-module check |
 | `references/design-decision-framework.md` | When the user is weighing a design trade-off |
-| `references/pcb-layout-rules.md` | Layout, ground planes, routing, decoupling placement |
+| `references/pcb-layout-rules.md` | Layout, ground planes, routing, decoupling placement, precision guard/isolation layout |
+| `references/jlcpcb-process-dfm.md` | JLCPCB fab limits, 4-layer controlled-impedance stackups (7628/3313), ampacity/annular rings, reflow DFM, ENIG/HASL finish, or SMT/BOM/CPL release checks |
 | `references/precision-afe-deep-dive.md` | When any signal below appears |
 | `assets/doc-templates/` | When producing a document |
 
@@ -77,6 +79,8 @@ Ordinary digital / power / interface boards don't need this track — the genera
 **Guiding a decision:** Get the constraints clear → read the matching framework entry for options + principle + recommendation → verify key parameters on the spot → make the conclusion something the user can repeat to someone else.
 
 **Producing a doc:** Pick the right type → use the `assets/doc-templates/` style skeleton → data comes from the confirmed netlist/datasheet, never fabricated, with parameters annotated to a traceable source.
+
+**PCB rules & fab DFM review:** Clarify layer count and target fab (JLCPCB default) → read `references/pcb-layout-rules.md` and `references/jlcpcb-process-dfm.md` → lock the controlled-impedance stackup (`JLC04161H-7628` / `3313`) and net classes first, then audit ampacity, annular rings, tombstoning, thermal-pad wicking, edge clearances, surface finish, and the 3-step BOM↔CPL parity check for SMT. Hand finalized rules off to `easyeda-api` or `easyeda-agent` when executing direct edits and DRC readback in JLCEDA.
 
 ## One-line reminder
 

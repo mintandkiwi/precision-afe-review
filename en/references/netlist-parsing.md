@@ -24,7 +24,7 @@ means the AVDD_5V net connects U5's OUT pin, U2's AVDD pin, etc.
 `scripts/netlist_review.py` already does the parsing, pin tracing and version diffing (standard library, read-only):
 
 ```bash
-S=~/.claude/skills/precision-afe-review/scripts/netlist_review.py
+S=~/.gemini/config/skills/precision-afe-review/scripts/netlist_review.py
 python3 "$S" xxx.net                # scale, largest nets, suspicious nets
 python3 "$S" xxx.net --nets         # net names + member counts (replaces the awk listing)
 python3 "$S" xxx.net --net GUARD    # members of matching nets (replaces grep)

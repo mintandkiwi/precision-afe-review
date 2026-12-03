@@ -14,6 +14,7 @@ Distilled from the full design review of a femtoampere (fA) electrometer custom 
 | **Design decision guidance** | Power topology, grounding strategy, part selection, protection, interface levels, clock/reset — principles, not fixed answers |
 | **Datasheet verification** | Key parameters (pin definitions / supply ranges / special wiring) checked against the datasheet, never from memory |
 | **Design document output** | Unified-style HTML templates for wiring diagrams / signal-chain specs / system block diagrams / PCB layout checklists |
+| **JLCPCB process & DFM review** | 2/4-layer process tiers, 7628/3313 controlled-impedance stackups, ampacity/annular-ring/thermal-via rules, tombstoning & copper balance, ENIG vs HASL, and 3-step SMT BOM↔CPL parity checks |
 
 ## Three core disciplines
 
@@ -39,7 +40,8 @@ en/
 │   ├── design-decision-framework.md # power/ground/selection/protection/interface/clock decisions
 │   ├── netlist-parsing.md           # reading .net, grep, path tracing, tiered reports
 │   ├── precision-afe-deep-dive.md   # TIA / virtual-ground VMID / Guard / precision reference / isolation
-│   └── pcb-layout-rules.md          # general layout + fA precision track
+│   ├── pcb-layout-rules.md          # general layout + fA precision track
+│   └── jlcpcb-process-dfm.md        # JLCPCB tiers / 7628 & 3313 impedance stackups / ampacity / reflow DFM / SMT parity
 └── assets/doc-templates/            # unified-style HTML document templates
 ```
 

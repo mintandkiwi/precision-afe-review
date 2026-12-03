@@ -2,6 +2,8 @@
 
 After the schematic is finalized, move to layout. This file splits into **general layout** (every board) and a **precision front-end track** (extra for fA/microcurrent/high-resolution boards).
 
+> For JLCPCB fab limits, 4-layer controlled-impedance stackups (`JLC04161H-7628` / `3313`), IPC-2221 ampacity, annular rings / thermal-via wicking prevention, reflow tombstoning & copper balance, ENIG vs HASL trade-offs, and SMT BOM/CPL parity checks, pair this with `references/jlcpcb-process-dfm.md`.
+
 # General Layout
 
 ## Power & decoupling
@@ -34,11 +36,11 @@ After the schematic is finalized, move to layout. This file splits into **genera
 - Mounting holes, height-restricted zones, connector positions aligned to the enclosure
 
 ## Pre-fab (general)
-- [ ] DRC fully passes (shorts/clearance/width)
-- [ ] All decoupling caps land on their power pins
-- [ ] Switching loop compact, feedback away from SW
-- [ ] Polarized-part orientation, connector silkscreen correct
-- [ ] BOM matches the schematic
+- [ ] DRC fully passes (shorts/clearance/width), all zones refilled with no dead copper islands
+- [ ] All decoupling caps land on their power pins; no 0402/0201 thermal-imbalance tombstoning risks
+- [ ] Switching loop compact, feedback away from SW; high-speed/diff traces never cross plane splits
+- [ ] Polarized-part orientation, connector silkscreen, and board name/rev legible with no silk on pads
+- [ ] Fab limits, stackup/impedance, board-edge clearance (≥0.5mm), and BOM/CPL parity verified against `references/jlcpcb-process-dfm.md`
 
 ---
 
